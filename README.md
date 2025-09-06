@@ -58,7 +58,7 @@ The tool will read the `.sha256` file, re-calculate the hash for each file, and 
 
 ### License
 
-This project is licensed under the MIT License.
+This project is licensed under the Apache License 2.0 .
 
 ## <a name="中文">中文</a>
 
@@ -114,4 +114,4 @@ psha
 
 ### 许可证
 
-本项目采用 MIT 许可证。
+本项目采用 Apache License 2.0 。
