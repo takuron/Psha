@@ -1,0 +1,21 @@
+[package]
+name = "psha"
+version = "0.1.0"
+edition = "2024"
+authors = ["Takuron <takuron@163.com>"]
+description = "A simple and portable tool to create and verify SHA256 checksums for a directory."
+
+[dependencies]
+# `clap` is a powerful and idiomatic library for command-line argument parsing in Rust.
+# The "derive" feature enables a convenient macro-based API.
+clap = { version = "4.5.46", features = ["derive"] }
+sha2 = "0.11.0-rc.0"
+hex = "0.4.3"
+walkdir = "2.5.0"
+rayon = "1.10.0"
+indicatif = "0.18.0"
+
+[dev-dependencies]
+assert_cmd = "2.0.17"
+predicates = "3.1.3"
+tempfile = "3.21.0"
