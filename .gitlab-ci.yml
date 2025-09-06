@@ -1,0 +1,56 @@
+# 使用官方的 Rust Docker 镜像作为基础环境
+image: rust:latest
+
+# 定义流水线的各个阶段
+stages:
+  - build
+  - test
+  - release
+
+# 缓存 Cargo 的依赖项和构建输出，以加速后续的流水线运行
+# 这会缓存 .cargo 目录和 target 目录
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - .cargo/
+    - target/
+
+# 构建任务：编译项目
+build_job:
+  stage: build
+  script:
+    - echo "Compiling the project in release mode..."
+    - cargo build --release
+  # 将编译好的二进制文件作为 "制品(artifact)" 保存，以便后续阶段使用
+  artifacts:
+    paths:
+      - target/release/psha
+    expire_in: 1 week # 制品保留一周
+
+# 测试任务：运行所有单元测试和集成测试
+test_job:
+  stage: test
+  script:
+    - echo "Running all tests..."
+    - cargo test --verbose
+
+# 发布任务：创建 GitLab Release 并附加二进制文件
+# 这个任务只会当您推送一个新的 Git 标签时才会运行 (例如 git tag v1.0.0; git push --tags)
+create_release:
+  stage: release
+  # 使用 GitLab 官方提供的 release-cli 工具镜像
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  script:
+    - echo "Creating a release for tag ${CI_COMMIT_TAG}..."
+    # 使用 release-cli 工具在 GitLab 中创建一个正式的 Release
+    # --assets-link 参数会附加一个链接，指向 build_job 中生成的二进制文件，方便用户下载
+    - >
+      release-cli create --name "Release ${CI_COMMIT_TAG}" --tag-name "${CI_COMMIT_TAG}"
+      --description "自动发布的版本 ${CI_COMMIT_TAG}"
+      --assets-link "{\"name\":\"psha-binary-x86_64-linux\",\"url\":\"${CI_PROJECT_URL}/-/jobs/artifacts/${CI_COMMIT_REF_NAME}/raw/target/release/psha?job=build_job\"}"
+  # 依赖于 build_job，确保在创建 release 前项目已成功构建
+  dependencies:
+    - build_job
+  # 定义规则：只在有名为 v*.*.* 格式的 Git 标签被推送时才运行此任务
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/

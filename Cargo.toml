@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 authors = ["Takuron <takuron@163.com>"]
 description = "A simple and portable tool to create and verify SHA256 checksums for a directory."
+license = "Apache-2.0"
 
 [dependencies]
 # `clap` is a powerful and idiomatic library for command-line argument parsing in Rust.
