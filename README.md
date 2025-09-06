@@ -1,93 +1,117 @@
-# Psha
+# psha 🦀
 
+[English](#english) | [中文](#中文)
 
+---
 
-## Getting started
+## <a name="english">English</a>
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+### `psha`: A Simple and Fast SHA256 Checksum Tool
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+`psha` is a simple, fast, and portable command-line tool written in Rust for creating and verifying SHA256 checksums. It recursively scans a directory, calculates the hash for each file, and saves the results in a format compatible with `sha256sum`.
 
-## Add your files
+### Features
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+-   **Fast & Parallel**: Utilizes all available CPU cores for multi-threaded hashing, complete with a progress bar for large directories.
+-   **Cross-Platform**: Generates a standardized checksum file using forward slashes (`/`) as path separators, ensuring compatibility between Windows, macOS, and Linux.
+-   **Simple API**: A minimal and intuitive command-line interface.
+-   **Detailed Verification**: Provides a clear summary of verified (`OK`), modified (`FAILED`), and missing (`MISSING`) files.
 
+### Installation
+
+1.  Ensure you have the [Rust toolchain](https://www.rust-lang.org/tools/install) installed.
+2.  Clone this repository:
+    ```bash
+    git clone https://your-repository-url/psha.git
+    cd psha
+    ```
+3.  Build the project in release mode:
+    ```bash
+    cargo build --release
+    ```
+4.  The executable will be located at `target/release/psha`. You can copy it to a directory in your system's `PATH` (e.g., `/usr/local/bin` or `C:\Windows\System32`) to use it anywhere.
+
+### Usage
+
+#### Creating a Checksum File
+
+Navigate to the directory you want to scan and run:
+```bash
+psha --create
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/takuron/psha.git
-git branch -M main
-git push -uf origin main
+
+Or the short version:
+```bash
+psha -c
 ```
 
-## Integrate with your tools
+This will create a hidden file named `.sha256` in the current directory, containing the checksums for all files.
 
-- [ ] [Set up project integrations](https://gitlab.com/takuron/psha/-/settings/integrations)
+#### Verifying Files
 
-## Collaborate with your team
+To verify the integrity of the files, simply run `psha` in the same directory:
+```bash
+psha
+```
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+The tool will read the `.sha256` file, re-calculate the hash for each file, and report any discrepancies. After the check, it will wait for you to press Enter before exiting.
 
-## Test and Deploy
+### License
 
-Use the built-in continuous integration in GitLab.
+This project is licensed under the MIT License.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+## <a name="中文">中文</a>
 
-***
+## psha: 一款简单、快速的 SHA256 校验工具
 
-# Editing this README
+psha 是一个使用 Rust 编写的简单、快速且便携的命令行工具，用于创建和验证文件的 SHA256 校验和。它会递归地扫描一个目录，为每个文件计算哈希值，并以兼容 `sha256sum` 的格式保存结果。
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+### 功能特性
 
-## Suggestions for a good README
+-   **快速并行**: 利用所有可用的 CPU 核心进行多线程哈希计算，并为大型目录提供进度条。
+-   **跨平台兼容**: 始终使用正斜杠 (`/`) 作为路径分隔符来生成标准化的校验文件，确保在 Windows、macOS 和 Linux 之间完全兼容。
+-   **简洁的接口**: 极简且直观的命令行操作。
+-   **详细的校验报告**: 提供清晰的校验摘要，报告已验证 (`OK`)、被修改 (`FAILED`) 和已丢失 (`MISSING`) 的文件。
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### 安装
 
-## Name
-Choose a self-explaining name for your project.
+1.  确保您已经安装了 [Rust 工具链](https://www.rust-lang.org/tools/install)。
+2.  克隆本仓库：
+    ```bash
+    git clone https://your-repository-url/psha.git
+    cd psha
+    ```
+3.  以 release 模式构建项目：
+    ```bash
+    cargo build --release
+    ```
+4.  可执行文件将位于 `target/release/psha`。您可以将其复制到系统 `PATH` 路径下的目录中（例如 `/usr/local/bin` 或 `C:\Windows\System32`），以便在任何地方使用。
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### 使用方法
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+#### 创建校验文件
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+进入您想要扫描的目录，然后运行：
+```bash
+psha --create
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+或者使用短命令：
+```bash
+psha -c
+```
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+这将在当前目录下创建一个名为 `.sha256` 的隐藏文件，其中包含了所有文件的校验和。
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+#### 校验文件
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+要验证文件的完整性，只需在同一目录下运行 `psha`：
+```bash
+psha
+```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+工具会读取 `.sha256` 文件，重新计算每个文件的哈希值，并报告任何不一致的情况。检查完成后，程序会等待您按 Enter 键再退出。
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+### 许可证
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+本项目采用 MIT 许可证。
