@@ -1,0 +1,109 @@
+# 工作流的名称
+name: Rust CI/CD
+
+# 定义触发工作流的事件
+on:
+  # 当有代码推送到 main 或 master 分支时触发
+  push:
+    branches: [ "main", "master" ]
+    # 当有 v*.*.* 格式的标签被推送时触发 (用于发布)
+    tags:
+      - 'v*.*.*'
+  # 当有针对 main 或 master 分支的 Pull Request 时触发
+  pull_request:
+    branches: [ "main", "master" ]
+
+# 设置环境变量，方便复用
+env:
+  CARGO_TERM_COLOR: always
+  BINARY_NAME: psha
+
+# 定义工作流中的任务 (Jobs)
+jobs:
+  # --- 构建与测试任务 ---
+  build_and_test:
+    # 任务名称
+    name: Build & Test
+    # 使用矩阵策略，让此任务在多个操作系统上并行运行
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    # 任务中的步骤
+    steps:
+      # 步骤1: 检出代码
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 步骤2: 安装 Rust 工具链
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      # 步骤3: 缓存 Cargo 依赖项，加速构建
+      - name: Cache Cargo dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      # 步骤4: 构建项目 (release 模式)
+      - name: Build
+        run: cargo build --release --verbose
+
+      # 步骤5: 运行测试
+      - name: Test
+        run: cargo test --verbose
+
+      # 步骤6: 根据操作系统准备发布资源 (重命名二进制文件)
+      - name: Prepare Release Asset
+        run: |
+          # Windows 的可执行文件有 .exe 后缀
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            mv "target/release/${{ env.BINARY_NAME }}.exe" "./${{ env.BINARY_NAME }}-${{ github.ref_name }}-${{ runner.os }}.exe"
+          else
+            mv "target/release/${{ env.BINARY_NAME }}" "./${{ env.BINARY_NAME }}-${{ github.ref_name }}-${{ runner.os }}"
+          fi
+        shell: bash
+
+      # 步骤7: 上传构建好的二进制文件作为临时制品，供后续发布任务使用
+      # 仅在推送标签时执行此步骤
+      - name: Upload Artifact for Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BINARY_NAME }}-${{ runner.os }}
+          path: ${{ env.BINARY_NAME }}-${{ github.ref_name }}-${{ runner.os }}*
+
+  # --- 创建 Release 任务 ---
+  create_release:
+    # 任务名称
+    name: Create Release
+    # 此任务依赖于 build_and_test 任务，确保构建和测试成功后才运行
+    needs: build_and_test
+    # 运行环境
+    runs-on: ubuntu-latest
+    # 关键规则：只有当事件是推送标签时，才运行此任务
+    if: startsWith(github.ref, 'refs/tags/')
+    # 需要写入内容的权限来创建 Release
+    permissions:
+      contents: write
+
+    steps:
+      # 步骤1: 下载所有操作系统平台的构建制品
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts/
+      
+      # 步骤2: 创建 GitHub Release 并上传所有二进制文件
+      - name: Create Release and Upload Assets
+        uses: softprops/action-gh-release@v2
+        with:
+          # 将所有下载的制品文件作为资源上传
+          files: artifacts/*/*
